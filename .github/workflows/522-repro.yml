@@ -14,13 +14,13 @@ jobs:
       matrix:
         verbose: ['false', 'true']
 
-    env:
-      DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet-pr-542-blocked
-
     steps:
       - name: Block the installer directory with a file
         shell: pwsh
-        run: Set-Content -LiteralPath $env:DOTNET_INSTALL_DIR -Value 'Intentional test failure'
+        run: |
+          $blockedPath = Join-Path $env:RUNNER_TEMP 'dotnet-pr-542-blocked'
+          Set-Content -LiteralPath $blockedPath -Value 'Intentional test failure'
+          "DOTNET_INSTALL_DIR=$blockedPath" >> $env:GITHUB_ENV
 
       - name: Run setup-dotnet with an unusable install directory
         uses: matherm-aboehm/setup-dotnet@c53709edd67f9e5f6a995ed65b6f1abbabe1dfac
