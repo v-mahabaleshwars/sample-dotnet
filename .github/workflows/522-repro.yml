@@ -1,0 +1,29 @@
+name: Test setup-dotnet PR 542 verbosity
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  installer-verbosity:
+    name: Windows / verbose=${{ matrix.verbose }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        verbose: ['false', 'true']
+
+    env:
+      DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet-pr-542-blocked
+
+    steps:
+      - name: Block the installer directory with a file
+        shell: pwsh
+        run: Set-Content -LiteralPath $env:DOTNET_INSTALL_DIR -Value 'Intentional test failure'
+
+      - name: Run setup-dotnet with an unusable install directory
+        uses: matherm-aboehm/setup-dotnet@c53709edd67f9e5f6a995ed65b6f1abbabe1dfac
+        with:
+          dotnet-version: '10.0.100'
+          verbose: ${{ matrix.verbose }}
